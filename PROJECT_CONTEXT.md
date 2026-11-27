@@ -32,14 +32,17 @@
 | **Phase 2** | Design tokens, composants UI de base, navigation & coquille | ✅ Terminé | Tokens CSS, Base, Composants (boutons, toggle D/ND, chips, toast, modal, bottom-nav), App-shell Aura, page cachée /#/ui. |
 | **Phase 3** | Supabase SQL, script d'import des médecins, exécution | ✅ Terminé | Schéma SQL exécuté avec succès. 9 produits AURA insérés, tables créées, RLS configuré, connexion testée et validée. |
 | **Phase 4** | Carnet local, synchro, recherche | ✅ Terminé | IndexedDB (idb), outbox locale anti-accumulation, pull delta automatique, push par lots, recherche en mémoire < 50ms, 15 tests unitaires au vert. |
-| **Phase 5** | Écran Médecins complet | ✅ Terminé | Autocomplétion, formulaire de visite avec produits AURA, visite rapide 1-tap, contrôle anti-doublon, mise à jour de fiche, liste du jour avec modification/suppression douce. |
-| **Phase 6** | Écran Pharmacies complet | ✅ Terminé | Autocomplétion pharmacies, grille dynamique AURA D/ND et ROT, bouton Tout D/ND, pré-remplissage dernière visite, liste réactive avec isolation des modifications. |
+| **Phase 5** | Écran Médecins complet (Photo 4) | ✅ Terminé | Refonte Photo 4 terminée : header compact bleu, filtres spécialités (PEDL/PED/MG/MGL/VACC/GY/DT), auto-statut CAB/PUB, potentiels [A][B][C], anti-doublon jour. |
+| **Phase 6** | Écran Pharmacies complet | 🟡 En cours d'ajustement | Prochaine étape : harmonisation mobile & design selon retours utilisateur. |
 | **Phase 7** | Excel et partage | ✅ Terminé | Moteur Excel (excel-config.js + excel-export.js on-demand), format officiel 3 feuilles (RAPPORT MED, RAPPORT COM, PF), Web Share API WhatsApp, tests de layout. |
 | **Phase 8** | Écran Réglages | ✅ Terminé | Mes infos, gestion dynamique des produits AURA (couleurs hex, ordre haut/bas, actif/inactif), grossistes & secteurs, mon portefeuille, sauvegarde JSON datée et import/fusion, panneau sync. |
-| **Phase 9** | Solidité, vitesse, sécurité | ⚪ En attente | Audit complet, RLS check, vérification des règles de qualité, mode hors-ligne durci, README.md final. |
-| **Phase 10** | Intégration fine des maquettes graphiques finales | ⚪ En attente | — |
 
 ---
 
-## 4. Note de Sécurité
-L'application ne dispose pas d'authentification utilisateur dans sa version 1. La clé Supabase `anon` étant exposée dans le bundle web, les politiques de sécurité au niveau des lignes (RLS) autorisent l'insertion, la sélection et la mise à jour, mais interdisent formellement les suppressions physiques (`DELETE`). Aucune donnée confidentielle de santé de patient ni donnée financière ne doit être stockée. Une barrière par mot de passe/code d'accès simple pourra être ajoutée ultérieurement devant l'application sans impacter le schéma.
+## 4. TÂCHE FINALE PLANIFIÉE (RAPPEL EXPLICITE DEMANDÉ PAR L'UTILISATEUR)
+> **À DÉPLOYER À LA TOUTE FIN DU PROJET : Système de Licence Unique & Device Lock**
+> 1. Création d'une table `licences` sur Supabase (`cle`, `nom_utilisateur`, `device_id`, `actif`).
+> 2. Écran d'accueil à la première ouverture demandant la clé d'activation unique.
+> 3. Génération d'une empreinte d'appareil unique (*Device Fingerprint*) sans demande d'autorisation invasive.
+> 4. Liaison stricte de la clé à l'appareil de l'utilisateur : empêche formellement tout collègue d'utiliser la clé si elle est partagée.
+> 5. Possibilité pour l'administrateur de réinitialiser la liaison en 1 clic si le délégué change ou perd son téléphone, pour qu'il récupère automatiquement toutes ses données depuis Supabase.
