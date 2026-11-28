@@ -168,12 +168,12 @@ export function initMedecinsScreen(container) {
   const visitBadgeEl = listSection.querySelector('#med-visit-badge');
 
   /**
-   * Sauvegarde standard d'une visite avec anti-doublon et exclusion des visites répétées le même jour.
+   * Sauvegarde standard d'une visite avec anti-doublon et synchronisation automatique de la fiche médecin.
    */
   async function handleSaveVisite(data) {
     let medecinId = data.medecin_id;
 
-    // Règle 6 : Interdiction formelle de visiter 2 fois le même médecin le même jour
+    // Règle 6 : Interdiction formelle de visiter 2 fois le même médecin le même jour (hors mode modification)
     if (!data.id) {
       if (medecinId && todayVisitedMedecinIds.has(medecinId)) {
         showToast({ message: 'Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
@@ -187,55 +187,106 @@ export function initMedecinsScreen(container) {
       }
     }
 
-    // A. Si c'est un nouveau médecin, contrôle anti-doublon dans le carnet
+    // A. Si aucun ID de médecin n'est lié
     if (!medecinId) {
-      const duplicate = await medecinsRepo.findDuplicate(data.nom, data.specialite);
-      if (duplicate) {
-        showConfirmModal({
-          title: 'Ce médecin existe déjà',
-          message: `La fiche « ${duplicate.nom} (${duplicate.specialite || 'Généraliste'}) - ${duplicate.secteur || ''} » est déjà dans votre base. Souhaitez-vous l'utiliser ?`,
-          confirmText: 'Oui, utiliser',
-          cancelText: 'Non, créer un nouveau',
-          onConfirm: async () => {
-            data.medecin_id = duplicate.id;
-            await proceedSaveVisite(data);
-          },
-          onCancel: async () => {
-            const newMed = await medecinsRepo.saveMedecin({
-              nom: data.nom,
-              specialite: data.specialite,
-              telephone: data.telephone,
-              secteur: data.secteur,
-              etab: data.etab,
-              statut: data.statut,
-              pot: data.pot,
-              email: data.email,
-              remplacant: data.remplacant
-            });
-            data.medecin_id = newMed.id;
-            await proceedSaveVisite(data);
-          }
-        });
-        return;
-      }
+      if (data.id) {
+        // En modification d'une visite sans medecin_id
+        const existingMed = await medecinsRepo.findDuplicate(data.nom, data.specialite);
+        if (existingMed) {
+          medecinId = existingMed.id;
+          data.medecin_id = existingMed.id;
+          await medecinsRepo.saveMedecin({
+            ...existingMed,
+            nom: data.nom,
+            specialite: data.specialite,
+            telephone: data.telephone,
+            secteur: data.secteur,
+            etab: data.etab,
+            statut: data.statut,
+            pot: data.pot,
+            email: data.email,
+            remplacant: data.remplacant
+          });
+        } else {
+          const newMed = await medecinsRepo.saveMedecin({
+            nom: data.nom,
+            specialite: data.specialite,
+            telephone: data.telephone,
+            secteur: data.secteur,
+            etab: data.etab,
+            statut: data.statut,
+            pot: data.pot,
+            email: data.email,
+            remplacant: data.remplacant
+          });
+          medecinId = newMed.id;
+          data.medecin_id = newMed.id;
+        }
+      } else {
+        // Nouvelle visite : contrôle anti-doublon dans le carnet
+        const duplicate = await medecinsRepo.findDuplicate(data.nom, data.specialite);
+        if (duplicate) {
+          showConfirmModal({
+            title: 'Ce médecin existe déjà',
+            message: `La fiche « ${duplicate.nom} (${duplicate.specialite || 'Généraliste'}) - ${duplicate.secteur || ''} » est déjà dans votre base. Souhaitez-vous l'utiliser ?`,
+            confirmText: 'Oui, utiliser',
+            cancelText: 'Non, créer un nouveau',
+            onConfirm: async () => {
+              data.medecin_id = duplicate.id;
+              // Mettre à jour la fiche existante avec les coordonnées actuelles
+              await medecinsRepo.saveMedecin({
+                ...duplicate,
+                nom: data.nom,
+                specialite: data.specialite,
+                telephone: data.telephone,
+                secteur: data.secteur,
+                etab: data.etab,
+                statut: data.statut,
+                pot: data.pot,
+                email: data.email,
+                remplacant: data.remplacant
+              });
+              await proceedSaveVisite(data);
+            },
+            onCancel: async () => {
+              const newMed = await medecinsRepo.saveMedecin({
+                nom: data.nom,
+                specialite: data.specialite,
+                telephone: data.telephone,
+                secteur: data.secteur,
+                etab: data.etab,
+                statut: data.statut,
+                pot: data.pot,
+                email: data.email,
+                remplacant: data.remplacant
+              });
+              data.medecin_id = newMed.id;
+              await proceedSaveVisite(data);
+            }
+          });
+          return;
+        }
 
-      // Création de la nouvelle fiche médecin
-      const newMed = await medecinsRepo.saveMedecin({
-        nom: data.nom,
-        specialite: data.specialite,
-        telephone: data.telephone,
-        secteur: data.secteur,
-        etab: data.etab,
-        statut: data.statut,
-        pot: data.pot,
-        email: data.email,
-        remplacant: data.remplacant
-      });
-      medecinId = newMed.id;
-      data.medecin_id = newMed.id;
-    } else if (data.shouldUpdateFiche) {
-      // B. Mise à jour de la fiche existante si demandé
+        // Création de la nouvelle fiche médecin
+        const newMed = await medecinsRepo.saveMedecin({
+          nom: data.nom,
+          specialite: data.specialite,
+          telephone: data.telephone,
+          secteur: data.secteur,
+          etab: data.etab,
+          statut: data.statut,
+          pot: data.pot,
+          email: data.email,
+          remplacant: data.remplacant
+        });
+        medecinId = newMed.id;
+        data.medecin_id = newMed.id;
+      }
+    } else {
+      // B. Médecin existant : TOUJOURS synchroniser automatiquement sa fiche permanente
+      const existing = await medecinsRepo.getMedecinById(medecinId);
       await medecinsRepo.saveMedecin({
+        ...(existing || {}),
         id: medecinId,
         nom: data.nom,
         specialite: data.specialite,
@@ -285,7 +336,10 @@ export function initMedecinsScreen(container) {
       produits_discutes: data.produits_discutes || []
     });
 
-    showToast({ message: 'Visite enregistrée', type: 'success' });
+    showToast({
+      message: data.id ? 'Visite mise à jour' : 'Visite enregistrée',
+      type: 'success'
+    });
     form.reset();
     autocomplete.clear();
     await refreshAll();

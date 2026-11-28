@@ -37,7 +37,6 @@ export function createMedecinForm({
   let currentMedecin = null;
   let editingVisiteId = null;
   let selectedProduits = new Set();
-  let originalMedecinSnapshot = null;
   let currentPot = 'A'; // Par défaut potentiel A
 
   // 2. Champ 1 : Date de la visite (pleine largeur)
@@ -140,7 +139,6 @@ export function createMedecinForm({
     btn.textContent = potLetter;
     btn.addEventListener('click', () => {
       setPotentiel(potLetter);
-      checkFicheModifications();
     });
     potSquares.appendChild(btn);
     potBtns[potLetter] = btn;
@@ -161,6 +159,7 @@ export function createMedecinForm({
   container.appendChild(potContainer);
 
   // 7. Bloc repliable « Plus d'informations » (Statut, Email, Remplaçant, Gamme AURA)
+  // TOUJOURS FERMÉ PAR DÉFAUT selon l'exigence formelle
   const detailsToggle = document.createElement('button');
   detailsToggle.type = 'button';
   detailsToggle.style.cssText = `
@@ -215,12 +214,24 @@ export function createMedecinForm({
   detailsContainer.appendChild(chipsContainer);
 
   let detailsOpen = false;
+  function closeDetails() {
+    detailsOpen = false;
+    detailsContainer.style.display = 'none';
+    detailsToggle.innerHTML = '▶ Plus d’informations (Statut, Email, Produits...)';
+  }
+
+  function openDetails() {
+    detailsOpen = true;
+    detailsContainer.style.display = 'block';
+    detailsToggle.innerHTML = '▼ Moins d’informations';
+  }
+
   detailsToggle.addEventListener('click', () => {
-    detailsOpen = !detailsOpen;
-    detailsContainer.style.display = detailsOpen ? 'block' : 'none';
-    detailsToggle.innerHTML = detailsOpen
-      ? '▼ Moins d’informations'
-      : '▶ Plus d’informations (Statut, Email, Produits...)';
+    if (detailsOpen) {
+      closeDetails();
+    } else {
+      openDetails();
+    }
   });
 
   container.appendChild(detailsToggle);
@@ -238,7 +249,6 @@ export function createMedecinForm({
 
   specialiteField.input.addEventListener('change', () => {
     applyAutoStatus(specialiteField.getValue());
-    checkFicheModifications();
   });
 
   // 8. Champ Observations
@@ -249,56 +259,7 @@ export function createMedecinForm({
   });
   container.appendChild(obsField.element);
 
-  // 9. Case à cocher « Mettre à jour la fiche médecin »
-  const updateFicheRow = document.createElement('div');
-  updateFicheRow.style.cssText = `
-    display: none; align-items: center; gap: 8px; margin-bottom: 14px;
-    padding: 10px 12px; background: rgba(0, 122, 255, 0.06); border-radius: var(--radius-sm);
-  `;
-  const updateFicheCheckbox = document.createElement('input');
-  updateFicheCheckbox.type = 'checkbox';
-  updateFicheCheckbox.id = 'chk-update-fiche';
-  updateFicheCheckbox.style.width = '18px';
-  updateFicheCheckbox.style.height = '18px';
-
-  const updateFicheLabel = document.createElement('label');
-  updateFicheLabel.htmlFor = 'chk-update-fiche';
-  updateFicheLabel.style.fontSize = '13px';
-  updateFicheLabel.style.fontWeight = '600';
-  updateFicheLabel.textContent = 'Mettre à jour la fiche du médecin avec ces coordonnées';
-
-  updateFicheRow.appendChild(updateFicheCheckbox);
-  updateFicheRow.appendChild(updateFicheLabel);
-  container.appendChild(updateFicheRow);
-
-  function checkFicheModifications() {
-    if (!originalMedecinSnapshot) {
-      updateFicheRow.style.display = 'none';
-      return;
-    }
-    const hasChanged =
-      telField.getValue() !== (originalMedecinSnapshot.telephone || '') ||
-      secteurField.getValue() !== (originalMedecinSnapshot.secteur || '') ||
-      etabField.getValue() !== (originalMedecinSnapshot.etab || '') ||
-      statutField.getValue() !== (originalMedecinSnapshot.statut || '') ||
-      currentPot !== (originalMedecinSnapshot.pot || '') ||
-      emailField.getValue() !== (originalMedecinSnapshot.email || '') ||
-      remplacantField.getValue() !== (originalMedecinSnapshot.remplacant || '');
-
-    if (hasChanged) {
-      updateFicheRow.style.display = 'flex';
-      updateFicheCheckbox.checked = true;
-    } else {
-      updateFicheRow.style.display = 'none';
-    }
-  }
-
-  [telField, secteurField, etabField, statutField, emailField, remplacantField].forEach(f => {
-    f.input.addEventListener('input', checkFicheModifications);
-    f.input.addEventListener('change', checkFicheModifications);
-  });
-
-  // 10. Bouton principal « Enregistrer » (Photo 4)
+  // 9. Bouton principal « Enregistrer » (Photo 4)
   const saveBtn = createButton({
     text: 'Enregistrer',
     variant: 'primary',
@@ -345,8 +306,7 @@ export function createMedecinForm({
       email: emailField.getValue().trim(),
       remplacant: remplacantField.getValue().trim(),
       observation: obsField.getValue().trim(),
-      produits_discutes: Array.from(selectedProduits),
-      shouldUpdateFiche: updateFicheCheckbox.checked
+      produits_discutes: Array.from(selectedProduits)
     };
   }
 
@@ -382,7 +342,6 @@ export function createMedecinForm({
   function reset() {
     currentMedecin = null;
     editingVisiteId = null;
-    originalMedecinSnapshot = null;
     selectedProduits.clear();
 
     editBanner.style.display = 'none';
@@ -394,19 +353,24 @@ export function createMedecinForm({
     telField.setValue('');
     secteurField.setValue('');
     etabField.setValue('');
+    etabField.input.dataset.autoSynced = 'true';
     statutField.setValue('PUB');
     setPotentiel('A');
     emailField.setValue('');
     remplacantField.setValue('');
     obsField.setValue('');
 
-    updateFicheCheckbox.checked = false;
-    updateFicheRow.style.display = 'none';
-
     nomField.setError(false);
     specialiteField.setError(false);
     secteurField.setError(false);
     etabField.setError(false);
+
+    closeDetails();
+
+    if (saveBtn) {
+      const label = saveBtn.querySelector('span:last-child') || saveBtn;
+      label.textContent = 'Enregistrer';
+    }
 
     loadProduitsChips();
   }
@@ -414,7 +378,6 @@ export function createMedecinForm({
   function loadMedecin(medecin) {
     if (!medecin) return;
     currentMedecin = medecin;
-    originalMedecinSnapshot = { ...medecin };
     editingVisiteId = null;
 
     editBanner.style.display = 'none';
@@ -436,6 +399,7 @@ export function createMedecinForm({
     telField.setValue(medecin.telephone || '');
     secteurField.setValue(medecin.secteur || '');
     etabField.setValue(medecin.etab || medecin.secteur || '');
+    etabField.input.dataset.autoSynced = 'false';
     
     // Potentiel
     setPotentiel(medecin.pot || 'A');
@@ -451,8 +415,12 @@ export function createMedecinForm({
     remplacantField.setValue(medecin.remplacant || '');
     obsField.setValue('');
 
-    updateFicheCheckbox.checked = false;
-    updateFicheRow.style.display = 'none';
+    closeDetails();
+
+    if (saveBtn) {
+      const label = saveBtn.querySelector('span:last-child') || saveBtn;
+      label.textContent = 'Enregistrer';
+    }
   }
 
   function loadNewMedecin(initialName = '', initialSpecialite = '') {
@@ -462,6 +430,7 @@ export function createMedecinForm({
       specialiteField.setValue(initialSpecialite.toUpperCase().trim());
       applyAutoStatus(initialSpecialite);
     }
+    closeDetails();
     container.style.display = 'block';
     setTimeout(() => {
       if (!initialName) nomField.input.focus();
@@ -504,12 +473,23 @@ export function createMedecinForm({
     telField.setValue(visite.telephone || '');
     secteurField.setValue(visite.secteur || '');
     etabField.setValue(visite.etab || visite.secteur || '');
+    etabField.input.dataset.autoSynced = 'false';
+
     statutField.setValue(visite.statut || (CAB_SPECS.includes(specUpper) ? 'CAB' : 'PUB'));
     setPotentiel(visite.pot || 'A');
+    emailField.setValue(visite.email || '');
+    remplacantField.setValue(visite.remplacant || '');
     obsField.setValue(visite.observation || '');
 
     selectedProduits = new Set(visite.produits_discutes || []);
     loadProduitsChips();
+
+    closeDetails();
+
+    if (saveBtn) {
+      const label = saveBtn.querySelector('span:last-child') || saveBtn;
+      label.textContent = 'Mettre à jour la visite';
+    }
 
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

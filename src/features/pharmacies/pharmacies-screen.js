@@ -126,7 +126,7 @@ export function initPharmaciesScreen(container) {
   const countEl = listSection.querySelector('#pharm-visit-count');
 
   /**
-   * Sauvegarde de la visite avec anti-doublon et mise à jour.
+   * Sauvegarde de la visite avec anti-doublon et synchronisation automatique de la fiche pharmacie.
    */
   async function handleSaveVisite(data) {
     let pharmacieId = data.pharmacie_id;
@@ -137,6 +137,13 @@ export function initPharmaciesScreen(container) {
       if (duplicate) {
         pharmacieId = duplicate.id;
         data.pharmacie_id = duplicate.id;
+        // Synchroniser la fiche existante avec les coordonnées actuelles saisies
+        await pharmaciesRepo.savePharmacie({
+          ...duplicate,
+          nom: data.nom,
+          secteur: data.secteur,
+          grossiste_habituel: data.grossiste
+        });
       } else {
         const newPharm = await pharmaciesRepo.savePharmacie({
           nom: data.nom,
@@ -147,20 +154,24 @@ export function initPharmaciesScreen(container) {
         data.pharmacie_id = newPharm.id;
       }
     } else {
+      // B. Pharmacie existante : TOUJOURS synchroniser automatiquement sa fiche permanente
       const existing = await pharmaciesRepo.getPharmacieById(pharmacieId);
-      if (existing && existing.grossiste_habituel !== data.grossiste) {
-        existing.grossiste_habituel = data.grossiste;
-        await pharmaciesRepo.savePharmacie(existing);
-      }
+      await pharmaciesRepo.savePharmacie({
+        ...(existing || {}),
+        id: pharmacieId,
+        nom: data.nom,
+        secteur: data.secteur,
+        grossiste_habituel: data.grossiste
+      });
     }
 
-    // Vérifier si cette pharmacie a déjà été visitée aujourd'hui
+    // Vérifier si cette pharmacie a déjà été visitée aujourd'hui (uniquement pour une NOUVELLE visite)
     if (visitedPharmIdsToday.has(pharmacieId) && !data.id) {
       showToast({ message: 'Cette pharmacie a déjà été visitée aujourd’hui !', type: 'error' });
       return;
     }
 
-    // B. Enregistrement de la visite
+    // C. Enregistrement de la visite
     await pharmaciesRepo.saveVisite({
       id: data.id,
       pharmacie_id: pharmacieId,
@@ -172,7 +183,10 @@ export function initPharmaciesScreen(container) {
       observation: data.observation || ''
     });
 
-    showToast({ message: 'Visite pharmacie enregistrée', type: 'success' });
+    showToast({
+      message: data.id ? 'Visite pharmacie mise à jour' : 'Visite pharmacie enregistrée',
+      type: 'success'
+    });
     form.reset();
     autocomplete.clear();
     await refreshAll();
