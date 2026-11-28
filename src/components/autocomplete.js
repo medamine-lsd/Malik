@@ -10,7 +10,9 @@ export function createAutocomplete({
   placeholder = 'Rechercher...',
   onSearch = null,
   onSelect = null,
-  onAddNew = null
+  onAddNew = null,
+  renderItem = null,
+  addNewText = null
 } = {}) {
   const container = document.createElement('div');
   container.className = 'autocomplete-container';
@@ -70,7 +72,10 @@ export function createAutocomplete({
           padding: 14px 16px; font-size: 14px; font-weight: 600;
           color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 8px;
         `;
-        addNewRow.innerHTML = `+ Ajouter <b>« ${escapeHtml(query.trim())} »</b> comme nouveau médecin`;
+        const label = typeof addNewText === 'function'
+          ? addNewText(escapeHtml(query.trim()))
+          : `+ Ajouter <b>« ${escapeHtml(query.trim())} »</b>`;
+        addNewRow.innerHTML = label;
         addNewRow.addEventListener('click', () => {
           closeDropdown();
           onAddNew(query.trim());
@@ -91,18 +96,22 @@ export function createAutocomplete({
         cursor: pointer; transition: background 0.15s ease;
       `;
 
-      const potBadge = item.pot ? `<span style="font-size: 10px; background: rgba(0, 122, 255, 0.1); color: var(--brand); padding: 2px 6px; border-radius: 999px; font-weight: 700;">${escapeHtml(item.pot)}</span>` : '';
-      const statutBadge = item.statut ? `<span style="font-size: 10px; background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 2px 6px; border-radius: 999px; font-weight: 700;">${escapeHtml(item.statut)}</span>` : '';
+      if (typeof renderItem === 'function') {
+        row.innerHTML = renderItem(item);
+      } else {
+        const potBadge = item.pot ? `<span style="font-size: 10px; background: rgba(0, 122, 255, 0.1); color: var(--brand); padding: 2px 6px; border-radius: 999px; font-weight: 700;">${escapeHtml(item.pot)}</span>` : '';
+        const statutBadge = item.statut ? `<span style="font-size: 10px; background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 2px 6px; border-radius: 999px; font-weight: 700;">${escapeHtml(item.statut)}</span>` : '';
 
-      row.innerHTML = `
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
-          <div style="font-weight: 700; font-size: 15px; color: var(--text-main);">${escapeHtml(item.nom)}</div>
-          <div style="display: flex; gap: 4px;">${potBadge}${statutBadge}</div>
-        </div>
-        <div style="font-size: 12px; color: var(--text-muted);">
-          ${escapeHtml(item.specialite || 'Généraliste')} ${item.secteur ? '· ' + escapeHtml(item.secteur) : ''} ${item.etab ? '(' + escapeHtml(item.etab) + ')' : ''}
-        </div>
-      `;
+        row.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+            <div style="font-weight: 700; font-size: 15px; color: var(--text-main);">${escapeHtml(item.nom)}</div>
+            <div style="display: flex; gap: 4px;">${potBadge}${statutBadge}</div>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted);">
+            ${escapeHtml(item.specialite || 'Généraliste')} ${item.secteur ? '· ' + escapeHtml(item.secteur) : ''} ${item.etab ? '(' + escapeHtml(item.etab) + ')' : ''}
+          </div>
+        `;
+      }
 
       row.addEventListener('mouseenter', () => setActive(index));
       row.addEventListener('click', () => {

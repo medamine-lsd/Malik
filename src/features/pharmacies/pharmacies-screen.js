@@ -5,6 +5,7 @@
  * Reçoit : conteneur de l'onglet #tab-pharmacies.
  * Renvoie : interface interactive connectée à IndexedDB.
  */
+import { createAutocomplete } from '../../components/autocomplete.js';
 import { createPharmacieForm } from './pharmacie-form.js';
 import { pharmaciesRepo } from './pharmacies-repo.js';
 import { showToast } from '../../components/toast.js';
@@ -22,48 +23,46 @@ export function initPharmaciesScreen(container) {
   let allPharmacies = [];
   let allProduitsMap = new Map();
   let visitedPharmIdsToday = new Set();
+  let form = null;
 
-  // 1. ZONE DE RECHERCHE RAPIDE COMPACTE (Photo 4 Style)
+  // 1. ZONE DE RECHERCHE RAPIDE COMPACTE (Photo 4 Style — Alignement parfait)
+  const searchSection = document.createElement('div');
+  searchSection.className = 'screen-section';
+  searchSection.style.marginBottom = '8px';
+
   const searchRow = document.createElement('div');
   searchRow.className = 'search-row';
-  searchRow.style.cssText = 'display: flex; gap: 8px; align-items: center; margin: 0 14px 14px;';
 
-  const inputWrapper = document.createElement('div');
-  inputWrapper.style.cssText = 'position: relative; flex: 1; min-width: 0;';
+  const autocompleteWrapper = document.createElement('div');
+  autocompleteWrapper.style.cssText = 'flex: 1; min-width: 0;';
 
-  const searchInput = document.createElement('input');
-  searchInput.type = 'text';
-  searchInput.className = 'field-input search-input';
-  searchInput.placeholder = "Taper le nom de l'officine...";
-  searchInput.style.cssText = `
-    min-height: 42px; font-size: 14px; padding: 8px 34px 8px 14px;
-    border-radius: var(--radius-md); border: 1.5px solid var(--border);
-    box-shadow: var(--shadow-soft);
-  `;
-
-  const clearBtn = document.createElement('button');
-  clearBtn.type = 'button';
-  clearBtn.innerHTML = '✕';
-  clearBtn.style.cssText = `
-    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-    background: none; border: none; font-size: 14px; color: var(--text-muted);
-    cursor: pointer; display: none; width: 22px; height: 22px; line-height: 1;
-  `;
-
-  inputWrapper.appendChild(searchInput);
-  inputWrapper.appendChild(clearBtn);
-
-  // Suggestions déroulantes
-  const dropdown = document.createElement('div');
-  dropdown.className = 'autocomplete-dropdown';
-  dropdown.style.cssText = `
-    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
-    background: var(--bg-card); border-radius: var(--radius-md);
-    box-shadow: var(--shadow-float); border: 1px solid var(--border);
-    max-height: 240px; overflow-y: auto; z-index: 1000; display: none;
-  `;
-  inputWrapper.appendChild(dropdown);
-  searchRow.appendChild(inputWrapper);
+  const autocomplete = createAutocomplete({
+    placeholder: "Taper le nom de l'officine...",
+    onSearch: (query) => {
+      const q = normalize(query);
+      if (!q) return [];
+      return allPharmacies
+        .filter(p => !visitedPharmIdsToday.has(p.id))
+        .filter(p => normalize(`${p.nom} ${p.secteur || ''} ${p.grossiste_habituel || ''}`).includes(q))
+        .slice(0, 8);
+    },
+    onSelect: (pharmacie) => {
+      form.loadPharmacie(pharmacie);
+      autocomplete.clear();
+    },
+    onAddNew: (queryText) => {
+      form.reset();
+      form.loadPharmacie({ nom: queryText });
+      autocomplete.clear();
+    },
+    addNewText: (escapedQ) => `+ Créer l'officine <b>« ${escapedQ} »</b>`,
+    renderItem: (p) => `
+      <div style="font-weight: 700; font-size: 14px; color: var(--text-main); margin-bottom: 2px;">${escapeHtml(p.nom)}</div>
+      <div style="font-size: 12px; color: var(--text-muted);">${escapeHtml(p.secteur || 'Secteur')} · Grossiste : ${escapeHtml(p.grossiste_habituel || 'N/A')}</div>
+    `
+  });
+  autocompleteWrapper.appendChild(autocomplete.element);
+  searchRow.appendChild(autocompleteWrapper);
 
   // Bouton Validation rapide ✔ (Photo 4)
   const checkBtn = document.createElement('button');
@@ -81,24 +80,22 @@ export function initPharmaciesScreen(container) {
   addPharmBtn.type = 'button';
   addPharmBtn.className = 'btn-icon-sq btn-add-med';
   addPharmBtn.innerHTML = `
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 5v14M5 12h14"></path>
     </svg>
   `;
   addPharmBtn.title = 'Nouvelle pharmacie';
   addPharmBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    clearBtn.style.display = 'none';
-    dropdown.style.display = 'none';
+    autocomplete.clear();
     form.reset();
-    form.element.style.display = 'block';
   });
   searchRow.appendChild(addPharmBtn);
 
-  container.appendChild(searchRow);
+  searchSection.appendChild(searchRow);
+  container.appendChild(searchSection);
 
   // 2. FORMULAIRE DE SAISIE (ouvert par défaut)
-  const form = createPharmacieForm({
+  form = createPharmacieForm({
     onSaveVisite: async (res) => {
       if (res.error) {
         showToast({ message: res.error, type: 'error' });
@@ -108,8 +105,7 @@ export function initPharmaciesScreen(container) {
     },
     onCancelEdit: () => {
       form.reset();
-      searchInput.value = '';
-      clearBtn.style.display = 'none';
+      autocomplete.clear();
     }
   });
   container.appendChild(form.element);
@@ -128,78 +124,6 @@ export function initPharmaciesScreen(container) {
 
   const visitsListEl = listSection.querySelector('#pharm-visits-list');
   const countEl = listSection.querySelector('#pharm-visit-count');
-
-  // Gestion de la recherche et autocomplétion
-  function closeDropdown() {
-    dropdown.style.display = 'none';
-    dropdown.innerHTML = '';
-  }
-
-  function renderSuggestions(query) {
-    const q = normalize(query);
-    if (!q) {
-      closeDropdown();
-      return;
-    }
-
-    // Filtrer les pharmacies : exclure celles déjà visitées aujourd'hui
-    const matches = allPharmacies
-      .filter(p => !visitedPharmIdsToday.has(p.id))
-      .filter(p => normalize(`${p.nom} ${p.secteur || ''} ${p.grossiste_habituel || ''}`).includes(q))
-      .slice(0, 8);
-
-    dropdown.innerHTML = '';
-    if (matches.length === 0) {
-      const addRow = document.createElement('div');
-      addRow.style.cssText = 'padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--brand); cursor: pointer;';
-      addRow.innerHTML = `+ Créer l'officine <b>« ${escapeHtml(query.trim())} »</b>`;
-      addRow.addEventListener('click', () => {
-        closeDropdown();
-        form.reset();
-        form.loadPharmacie({ nom: query.trim() });
-      });
-      dropdown.appendChild(addRow);
-      dropdown.style.display = 'block';
-      return;
-    }
-
-    for (const p of matches) {
-      const item = document.createElement('div');
-      item.className = 'autocomplete-item';
-      item.style.cssText = 'padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer;';
-      item.innerHTML = `
-        <div style="font-weight: 700; font-size: 14px; color: var(--text-main);">${escapeHtml(p.nom)}</div>
-        <div style="font-size: 12px; color: var(--text-muted);">${escapeHtml(p.secteur || 'Secteur')} · Grossiste : ${escapeHtml(p.grossiste_habituel || 'N/A')}</div>
-      `;
-      item.addEventListener('click', () => {
-        closeDropdown();
-        searchInput.value = p.nom;
-        clearBtn.style.display = 'block';
-        form.loadPharmacie(p);
-      });
-      dropdown.appendChild(item);
-    }
-    dropdown.style.display = 'block';
-  }
-
-  searchInput.addEventListener('input', (e) => {
-    const val = e.target.value;
-    clearBtn.style.display = val ? 'block' : 'none';
-    renderSuggestions(val);
-  });
-
-  clearBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    clearBtn.style.display = 'none';
-    closeDropdown();
-    form.reset();
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!searchRow.contains(e.target)) {
-      closeDropdown();
-    }
-  });
 
   /**
    * Sauvegarde de la visite avec anti-doublon et mise à jour.
@@ -250,8 +174,7 @@ export function initPharmaciesScreen(container) {
 
     showToast({ message: 'Visite pharmacie enregistrée', type: 'success' });
     form.reset();
-    searchInput.value = '';
-    clearBtn.style.display = 'none';
+    autocomplete.clear();
     await refreshAll();
   }
 
