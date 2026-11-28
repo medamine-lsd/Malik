@@ -12,6 +12,8 @@ import { showToast } from '../../components/toast.js';
 import { showConfirmModal } from '../../components/confirm-modal.js';
 import { settings } from '../../core/settings.js';
 import { APP_VERSION } from '../../config/constants.js';
+import { escapeHtml } from '../../core/text.js';
+import { getActivationState, getDeviceId, verifyRemoteStatus, clearActivationState } from '../../core/device-lock.js';
 import { renderProduitsManager } from './produits-manager.js';
 import { renderListesManager } from './listes-manager.js';
 import { renderBaseManager } from './base-manager.js';
@@ -21,41 +23,82 @@ import { exportLocalBackup, importLocalBackup } from './backup.js';
 export function initReglagesScreen(container) {
   container.innerHTML = '';
 
-  // 1. CARTE : MES INFOS PERSONNELLES
-  const userSettings = settings.get();
-  const nomField = createField({ label: 'Mon nom complet', value: userSettings.nom || 'Amine', placeholder: 'Ex: Amine' });
-  const typeField = createField({
-    label: 'Poste / Rôle',
-    type: 'select',
-    value: userSettings.type || 'DMC',
-    options: [
-      { value: 'DMC', label: 'DMC (Délégué Médico-Commercial)' },
-      { value: 'DC', label: 'DC (Délégué Commercial)' }
-    ]
-  });
-  const secteurField = createField({ label: 'Secteur principal', value: userSettings.secteur || '', placeholder: 'Ex: Alger Ouest' });
+  // 1. CARTE : SÉCURITÉ & ACCÈS DE L'APPAREIL (Device Lock)
+  const activation = getActivationState();
+  const deviceId = getDeviceId();
 
-  const saveInfosBtn = createButton({
-    text: 'Enregistrer mes informations',
-    variant: 'primary',
+  const securityContent = document.createElement('div');
+  securityContent.innerHTML = `
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 10px 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm);">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span>
+        <span style="font-weight: 700; font-size: 13px; color: #065F46;">Appareil Vérifié & Actif</span>
+      </div>
+      <span style="font-size: 11px; color: #047857; font-weight: 600;">${escapeHtml(activation.label || 'Principal')}</span>
+    </div>
+
+    <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px;">
+      <div><b>Clé active :</b> <span style="font-family: monospace; font-weight: bold; color: var(--text-main);">${escapeHtml(activation.licenseKey || 'CONFIGURÉE')}</span></div>
+      <div><b>Identifiant appareil :</b> <span style="font-family: monospace; font-size: 11px;">${escapeHtml(deviceId)}</span></div>
+    </div>
+  `;
+
+  const btnRow = document.createElement('div');
+  btnRow.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap;';
+
+  const checkLicenseBtn = createButton({
+    text: 'Vérifier la licence',
+    variant: 'secondary',
     extraClass: 'btn-sm',
-    onClick: () => {
-      const nom = nomField.getValue().trim();
-      const type = typeField.getValue();
-      const secteur = secteurField.getValue().trim();
-      settings.set({ nom, type, secteur });
-
-      const greetingEl = document.getElementById('user-greeting');
-      if (greetingEl) greetingEl.textContent = `Bonjour ${nom || 'Amine'}`;
-      showToast({ message: 'Informations enregistrées', type: 'success' });
+    onClick: async () => {
+      if (!navigator.onLine) {
+        showToast({ message: 'Vous êtes hors-ligne. Licence active sur cet appareil.', type: 'info' });
+        return;
+      }
+      checkLicenseBtn.disabled = true;
+      try {
+        const res = await verifyRemoteStatus();
+        if (res.active) {
+          showToast({ message: 'Licence active et autorisée ✔', type: 'success' });
+        } else {
+          showToast({ message: 'Accès désactivé par l’administrateur', type: 'error' });
+          setTimeout(() => location.reload(), 1500);
+        }
+      } catch {
+        showToast({ message: 'Erreur lors de la vérification', type: 'error' });
+      } finally {
+        checkLicenseBtn.disabled = false;
+      }
     }
   });
 
-  const mesInfosCard = createCard({
-    title: 'Mes informations',
-    children: [nomField.element, typeField.element, secteurField.element, saveInfosBtn]
+  const disconnectBtn = createButton({
+    text: 'Déconnecter',
+    variant: 'danger',
+    extraClass: 'btn-sm',
+    onClick: () => {
+      showConfirmModal({
+        title: 'Déconnecter cet appareil ?',
+        message: 'Vous devrez saisir à nouveau votre clé d’accès pour réactiver cet appareil.',
+        confirmText: 'Déconnecter',
+        cancelText: 'Annuler',
+        onConfirm: () => {
+          clearActivationState();
+          location.reload();
+        }
+      });
+    }
   });
-  container.appendChild(mesInfosCard);
+
+  btnRow.appendChild(checkLicenseBtn);
+  btnRow.appendChild(disconnectBtn);
+  securityContent.appendChild(btnRow);
+
+  const securityCard = createCard({
+    title: 'Sécurité & Accès Appareil',
+    children: [securityContent]
+  });
+  container.appendChild(securityCard);
 
   // 2. CARTE : GAMME DE PRODUITS AURA
   const produitsCard = createCard({ title: 'Produits & Gamme AURA' });

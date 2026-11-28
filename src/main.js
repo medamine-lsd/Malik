@@ -19,6 +19,8 @@ import './styles/screens.css';
 import { initAppShell } from './app-shell.js';
 import { settings } from './core/settings.js';
 import { syncEngine } from './core/sync-engine.js';
+import { getActivationState, verifyRemoteStatus } from './core/device-lock.js';
+import { initActivationScreen } from './components/activation-screen.js';
 
 // Barrière d'erreur globale pour éviter les écrans blancs mystérieux
 window.addEventListener('error', (event) => {
@@ -53,14 +55,35 @@ try {
   // Chargement des préférences locales
   settings.loadFromLocal();
 
-  // Initialisation de la coquille applicative
   const appRoot = document.getElementById('app');
   if (appRoot) {
-    initAppShell(appRoot);
-  }
+    const launchApp = () => {
+      appRoot.innerHTML = '';
+      initAppShell(appRoot);
+      syncEngine.init();
 
-  // Démarrage du moteur de synchronisation en arrière-plan
-  syncEngine.init();
+      // Vérification silencieuse périodique en arrière-plan (sans jamais bloquer l'usage hors-ligne)
+      if (navigator.onLine) {
+        verifyRemoteStatus().then(res => {
+          if (res && res.active === false) {
+            alert('L’accès pour cet appareil a été suspendu par l’administrateur.');
+            location.reload();
+          }
+        }).catch(err => console.warn('Vérification silencieuse licence:', err));
+      }
+    };
+
+    const activation = getActivationState();
+    if (activation.isActivated) {
+      // Déverrouillage immédiat (fonctionne à 100% hors-ligne)
+      launchApp();
+    } else {
+      // Premier lancement sur cet appareil : écran de saisie de la clé
+      initActivationScreen(appRoot, () => {
+        launchApp();
+      });
+    }
+  }
 } catch (err) {
   console.error('Erreur critique initialisation:', err);
   const appEl = document.getElementById('app');
