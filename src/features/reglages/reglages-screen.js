@@ -19,9 +19,31 @@ import { renderListesManager } from './listes-manager.js';
 import { renderBaseManager } from './base-manager.js';
 import { renderSyncPanel } from './sync-panel.js';
 import { exportLocalBackup, importLocalBackup } from './backup.js';
+import { events } from '../../core/events.js';
 
 export function initReglagesScreen(container) {
   container.innerHTML = '';
+
+  // Bandeau supérieur Mode Constructeur avec verrouillage rapide
+  const adminBanner = document.createElement('div');
+  adminBanner.style.cssText = `
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: #0F172A; color: #FFFFFF;
+    border-radius: var(--radius-md); margin-bottom: 16px;
+  `;
+  adminBanner.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span>
+      <span style="font-weight: 700; font-size: 13px; letter-spacing: 0.5px;">MODE CONSTRUCTEUR</span>
+    </div>
+    <button type="button" id="btn-lock-admin-top" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #FFF; border: none; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer;">
+      ✕ Quitter et verrouiller
+    </button>
+  `;
+  adminBanner.querySelector('#btn-lock-admin-top').addEventListener('click', () => {
+    events.emit('lock-admin');
+  });
+  container.appendChild(adminBanner);
 
   // 1. CARTE : SÉCURITÉ & ACCÈS DE L'APPAREIL (Device Lock)
   const activation = getActivationState();

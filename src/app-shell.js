@@ -15,6 +15,9 @@ import { initRapportScreen } from './features/rapport/rapport-screen.js';
 import { initReglagesScreen } from './features/reglages/reglages-screen.js';
 import { getLocalDb } from './core/db-local.js';
 import { TABLES } from './config/constants.js';
+import { showAdminPinModal } from './components/admin-pin-modal.js';
+import { syncEngine } from './core/sync-engine.js';
+import { showToast } from './components/toast.js';
 
 const TAB_TITLES = {
   medecins: 'Rapport Médical',
@@ -52,15 +55,48 @@ export function initAppShell(rootEl) {
   tabDate.className = 'header-tab-subtitle';
   tabDate.id = 'current-tab-date';
   tabDate.textContent = formatDateFr(todayLocal());
+  tabDate.style.userSelect = 'none';
+  tabDate.style.webkitUserSelect = 'none';
+
+  // Déclencheur secret constructeur : 5 clics rapides sur la date
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+  let isAdminUnlocked = false;
+
+  tabDate.addEventListener('click', () => {
+    secretTapCount++;
+    clearTimeout(secretTapTimer);
+    secretTapTimer = setTimeout(() => {
+      secretTapCount = 0;
+    }, 1500);
+
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      clearTimeout(secretTapTimer);
+      showAdminPinModal({
+        onSuccess: () => {
+          isAdminUnlocked = true;
+          bottomNav.setAdminTabVisible(true);
+          switchTab('reglages');
+          showToast({ message: 'Mode Constructeur déverrouillé ✔', type: 'success' });
+        }
+      });
+    }
+  });
 
   headerLeft.appendChild(tabTitle);
   headerLeft.appendChild(tabDate);
 
-  // Pastille de synchronisation discrète en haut à droite
+  // Pastille de synchronisation discrète en haut à droite (ne révèle pas les réglages cachés)
   const syncBadge = createSyncBadge({
     state: navigator.onLine ? 'synced' : 'offline',
     onClick: () => {
-      switchTab('reglages');
+      if (navigator.onLine) {
+        syncEngine.triggerSync();
+        showToast({ message: 'Synchronisation demandée...', type: 'info' });
+      } else {
+        showToast({ message: 'Vous êtes actuellement hors-ligne.', type: 'info' });
+      }
     }
   });
 
@@ -101,9 +137,10 @@ export function initAppShell(rootEl) {
 
   viewport.appendChild(contentArea);
 
-  // 4. Barre de navigation flottante
+  // 4. Barre de navigation flottante (onglet Réglages masqué par défaut au client)
   const bottomNav = createBottomNav({
     activeTab: 'medecins',
+    showAdminTab: false,
     onTabChange: (tabId) => {
       window.location.hash = `#/${tabId}`;
     }
@@ -112,9 +149,30 @@ export function initAppShell(rootEl) {
 
   rootEl.appendChild(viewport);
 
-  // 5. Navigation par onglet (Router simple par hash)
+  // 5. Navigation par onglet (Router simple par hash avec verrouillage constructeur)
   function switchTab(tabId) {
+    // Si l'utilisateur tente d'aller dans reglages sans déverrouillage PIN, bloquer
+    if (tabId === 'reglages' && !isAdminUnlocked) {
+      window.location.hash = '#/medecins';
+      showAdminPinModal({
+        onSuccess: () => {
+          isAdminUnlocked = true;
+          bottomNav.setAdminTabVisible(true);
+          switchTab('reglages');
+          showToast({ message: 'Mode Constructeur déverrouillé ✔', type: 'success' });
+        }
+      });
+      return;
+    }
+
     const target = tabs[tabId] ? tabId : 'medecins';
+
+    // Si on quitte l'onglet réglages, on reverrouille automatiquement le mode admin
+    if (target !== 'reglages' && isAdminUnlocked) {
+      isAdminUnlocked = false;
+      bottomNav.setAdminTabVisible(false);
+    }
+
     for (const [key, section] of Object.entries(tabs)) {
       if (key === target) {
         section.classList.add('active');
@@ -138,12 +196,25 @@ export function initAppShell(rootEl) {
     const hash = window.location.hash.replace(/^#\/?/, '');
     if (hash === 'ui') {
       switchTab('ui');
+    } else if (hash === 'reglages' && !isAdminUnlocked) {
+      // Bloque l'accès par URL directe si non déverrouillé
+      window.location.hash = '#/medecins';
+      switchTab('medecins');
     } else if (tabs[hash]) {
       switchTab(hash);
     } else {
       switchTab('medecins');
     }
   }
+
+  // Écouteur pour verrouillage explicite depuis l'onglet Réglages
+  events.on('lock-admin', () => {
+    isAdminUnlocked = false;
+    bottomNav.setAdminTabVisible(false);
+    window.location.hash = '#/medecins';
+    switchTab('medecins');
+    showToast({ message: 'Mode constructeur verrouillé', type: 'info' });
+  });
 
   window.addEventListener('hashchange', handleRoute);
   handleRoute();

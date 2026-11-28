@@ -39,12 +39,13 @@ const ICONS = {
 export function createBottomNav({
   activeTab = 'medecins',
   onTabChange = null,
-  badges = { medecins: 0, pharmacies: 0 }
+  badges = { medecins: 0, pharmacies: 0 },
+  showAdminTab = false
 } = {}) {
   const nav = document.createElement('nav');
   nav.className = 'bottom-nav';
 
-  const tabs = [
+  const allTabs = [
     { id: 'medecins', label: 'Médecins', iconSvg: ICONS.medecins },
     { id: 'pharmacies', label: 'Pharmacie', iconSvg: ICONS.pharmacies },
     { id: 'rapport', label: 'Rapport', iconSvg: ICONS.rapport },
@@ -52,10 +53,13 @@ export function createBottomNav({
   ];
 
   let currentTab = activeTab;
+  let adminVisible = showAdminTab;
 
   function render() {
     nav.innerHTML = '';
-    for (const t of tabs) {
+    const visibleTabs = adminVisible ? allTabs : allTabs.filter(t => t.id !== 'reglages');
+
+    for (const t of visibleTabs) {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = `nav-item ${t.id === currentTab ? 'active' : ''}`;
@@ -94,6 +98,10 @@ export function createBottomNav({
     },
     setBadge: (tabId, count) => {
       badges[tabId] = count;
+      render();
+    },
+    setAdminTabVisible: (visible) => {
+      adminVisible = Boolean(visible);
       render();
     }
   };
