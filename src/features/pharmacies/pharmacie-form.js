@@ -1,5 +1,6 @@
 /**
  * pharmacie-form.js — Formulaire de saisie d'une visite commerciale en pharmacie.
+ * Interface moderne et épurée (Bleu AURA, disposition compacte 2 colonnes).
  * Gère l'autocomplétion des officines, les produits AURA avec D/ND et ROT,
  * le bouton global « Tout D / Tout ND », et le pré-remplissage depuis la dernière visite.
  * Reçoit : { onSaveVisite, onCancelEdit }.
@@ -20,12 +21,13 @@ export function createPharmacieForm({
 } = {}) {
   const container = document.createElement('div');
   container.className = 'card pharmacie-form-card';
+  container.style.marginTop = '0';
 
   // Bandeau d'édition
   const editBanner = document.createElement('div');
   editBanner.style.cssText = `
     display: none; background: #FEF3C7; border: 1px solid #F59E0B;
-    padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 16px;
+    padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px;
     font-size: 13px; color: #92400E; font-weight: 600; justify-content: space-between; align-items: center;
   `;
   container.appendChild(editBanner);
@@ -41,20 +43,21 @@ export function createPharmacieForm({
 
   const titleEl = document.createElement('h3');
   titleEl.className = 'card-title';
-  titleEl.textContent = 'Nouvelle visite pharmacie';
+  titleEl.textContent = 'Visite Pharmacie';
   container.appendChild(titleEl);
 
   let currentPharmacie = null;
   let editingVisiteId = null;
   const productRowsMap = new Map(); // idProduit -> { getDispo, setDispo, getRot, setRot }
 
-  // 1. Date de la visite
+  // 1. Date de la visite (masquée visuellement mais présente)
   const dateField = createField({
     label: 'Date de visite',
     type: 'date',
     value: todayLocal(),
     required: true
   });
+  dateField.element.style.display = 'none';
   container.appendChild(dateField.element);
 
   // 2. Nom de la pharmacie
@@ -65,29 +68,36 @@ export function createPharmacieForm({
   });
   container.appendChild(nomField.element);
 
-  // 3. Secteur et Grossiste
+  // 3. Grille 2 colonnes : Secteur | Grossiste habituel
+  const twoColRow = document.createElement('div');
+  twoColRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;';
+
   const secteurField = createField({
-    label: 'Secteur (quartier / zone)',
-    placeholder: 'Ex: Kouba, Bab Ezzouar, Hydra...',
+    label: 'Secteur',
+    placeholder: 'Ex: Kouba, Hydra...',
     required: true
   });
-  container.appendChild(secteurField.element);
+  secteurField.element.style.marginBottom = '0';
 
   const grossisteField = createField({
-    label: 'Grossiste habituel',
-    placeholder: 'Ex: Biopharm, Hydrapharm, Cpa...',
+    label: 'Grossiste',
+    placeholder: 'Ex: Biopharm, CPA...',
     required: true
   });
-  container.appendChild(grossisteField.element);
+  grossisteField.element.style.marginBottom = '0';
+
+  twoColRow.appendChild(secteurField.element);
+  twoColRow.appendChild(grossisteField.element);
+  container.appendChild(twoColRow);
 
   // 4. Section Disponibilités & Rotations AURA
   const dispoSectionHeader = document.createElement('div');
   dispoSectionHeader.style.cssText = `
     display: flex; justify-content: space-between; align-items: center;
-    margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    margin: 16px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
   `;
   dispoSectionHeader.innerHTML = `
-    <span style="font-weight: 700; font-size: 14px; color: var(--text-main);">Gamme AURA (Dispo & Rotation)</span>
+    <span style="font-weight: 700; font-size: 13px; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.3px;">Gamme AURA (Dispo & ROT)</span>
   `;
 
   // Bouton bascule « Tout D / Tout ND »
@@ -111,7 +121,7 @@ export function createPharmacieForm({
   // Conteneur de la liste des produits
   const productsListContainer = document.createElement('div');
   productsListContainer.className = 'pharmacie-products-list';
-  productsListContainer.style.marginBottom = '16px';
+  productsListContainer.style.marginBottom = '14px';
   container.appendChild(productsListContainer);
 
   /**
@@ -130,28 +140,28 @@ export function createPharmacieForm({
       const row = document.createElement('div');
       row.style.cssText = `
         display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 0; border-bottom: 1px dashed var(--border); gap: 10px;
+        padding: 8px 0; border-bottom: 1px dashed var(--border); gap: 8px;
       `;
 
-      const hex = p.couleur ? (p.couleur.startsWith('#') ? p.couleur : `#${p.couleur}`) : '#4F81BD';
+      const hex = p.couleur ? (p.couleur.startsWith('#') ? p.couleur : `#${p.couleur}`) : '#007AFF';
 
       // Nom du produit avec pastille
       const nameCol = document.createElement('div');
       nameCol.style.cssText = 'display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;';
       nameCol.innerHTML = `
         <span style="width: 10px; height: 10px; border-radius: 50%; background: ${hex}; flex-shrink: 0;"></span>
-        <span style="font-weight: 600; font-size: 13px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(p.nom)}</span>
+        <span style="font-weight: 700; font-size: 13px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(p.nom)}</span>
       `;
 
       // Champ ROT (rotation)
       const rotCol = document.createElement('div');
-      rotCol.style.cssText = 'width: 65px; flex-shrink: 0;';
+      rotCol.style.cssText = 'width: 60px; flex-shrink: 0;';
       const rotInput = document.createElement('input');
       rotInput.type = 'text';
       rotInput.inputMode = 'numeric';
       rotInput.placeholder = 'ROT';
       rotInput.className = 'field-input';
-      rotInput.style.cssText = 'padding: 6px 8px; text-align: center; font-size: 13px; min-height: 38px;';
+      rotInput.style.cssText = 'padding: 6px 4px; text-align: center; font-size: 13px; min-height: 36px;';
       rotCol.appendChild(rotInput);
 
       // Interrupteur D / ND
@@ -183,7 +193,6 @@ export function createPharmacieForm({
   const saveBtn = createButton({
     text: 'Ajouter au rapport',
     variant: 'primary',
-    icon: '💾',
     fullWidth: true,
     onClick: () => submitForm()
   });
@@ -238,6 +247,7 @@ export function createPharmacieForm({
 
   return {
     element: container,
+    submit: () => submitForm(),
 
     /**
      * Sélectionne une pharmacie existante et applique le pré-remplissage intelligent.
@@ -259,7 +269,7 @@ export function createPharmacieForm({
       // Pré-remplissage depuis la dernière visite
       const lastVisite = await pharmaciesRepo.getLastVisit(pharmacie.id);
       if (lastVisite && lastVisite.disponibilites) {
-        prefillBanner.innerHTML = `ℹ️ Valeurs pré-remplies d'après la dernière visite du <b>${formatDateFr(lastVisite.date_visite)}</b> — à vérifier.`;
+        prefillBanner.innerHTML = `Valeurs pré-remplies d'après la dernière visite du <b>${formatDateFr(lastVisite.date_visite)}</b> — à vérifier.`;
         prefillBanner.style.display = 'block';
 
         for (const [pId, controls] of productRowsMap.entries()) {
@@ -328,7 +338,7 @@ export function createPharmacieForm({
       editingVisiteId = null;
       editBanner.style.display = 'none';
       prefillBanner.style.display = 'none';
-      titleEl.textContent = 'Nouvelle visite pharmacie';
+      titleEl.textContent = 'Visite Pharmacie';
       saveBtn.querySelector('span:last-child').textContent = 'Ajouter au rapport';
 
       dateField.setValue(todayLocal());

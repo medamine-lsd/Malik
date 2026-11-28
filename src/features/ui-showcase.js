@@ -15,7 +15,7 @@ export function renderUiShowcase(container) {
   container.innerHTML = '';
 
   const headerCard = createCard({
-    title: '🎨 Démonstration du Design Système (/#/ui)',
+    title: 'Démonstration du Design Système (/#/ui)',
     children: [
       '<p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Cette page permet de tester tous les composants graphiques et de vérifier le rendu selon la charte Ultramarine Soft UI.</p>'
     ]
@@ -25,10 +25,10 @@ export function renderUiShowcase(container) {
   const btnRow = document.createElement('div');
   btnRow.style.cssText = 'display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;';
   
-  btnRow.appendChild(createButton({ text: 'Bouton Principal', variant: 'primary', icon: '✨' }));
+  btnRow.appendChild(createButton({ text: 'Bouton Principal', variant: 'primary' }));
   btnRow.appendChild(createButton({ text: 'Bouton Secondaire', variant: 'secondary' }));
-  btnRow.appendChild(createButton({ text: 'Télécharger le rapport Excel', variant: 'success', icon: '📊' }));
-  btnRow.appendChild(createButton({ text: 'Supprimer la visite', variant: 'danger', icon: '🗑️' }));
+  btnRow.appendChild(createButton({ text: 'Télécharger le rapport Excel', variant: 'success' }));
+  btnRow.appendChild(createButton({ text: 'Supprimer la visite', variant: 'danger' }));
 
   const buttonsCard = createCard({
     title: '1. Boutons & Actions',
@@ -140,7 +140,6 @@ export function renderUiShowcase(container) {
   actionRow.appendChild(createButton({
     text: 'Basculer Thème Clair / Sombre',
     variant: 'primary',
-    icon: '🌓',
     onClick: () => {
       const root = document.documentElement;
       const isDark = root.getAttribute('data-theme') === 'dark';

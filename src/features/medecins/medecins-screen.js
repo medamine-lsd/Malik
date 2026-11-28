@@ -176,13 +176,13 @@ export function initMedecinsScreen(container) {
     // Règle 6 : Interdiction formelle de visiter 2 fois le même médecin le même jour
     if (!data.id) {
       if (medecinId && todayVisitedMedecinIds.has(medecinId)) {
-        showToast({ message: '⚠️ Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
+        showToast({ message: 'Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
         return;
       }
 
       const normName = normalize(data.nom);
       if (todayVisitedNames.has(normName)) {
-        showToast({ message: '⚠️ Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
+        showToast({ message: 'Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
         return;
       }
     }
@@ -259,7 +259,7 @@ export function initMedecinsScreen(container) {
     }
 
     if (todayVisitedMedecinIds.has(data.medecin_id)) {
-      showToast({ message: '⚠️ Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
+      showToast({ message: 'Ce médecin a déjà été visité aujourd’hui !', type: 'error' });
       return;
     }
 
@@ -285,7 +285,7 @@ export function initMedecinsScreen(container) {
       produits_discutes: data.produits_discutes || []
     });
 
-    showToast({ message: 'Visite enregistrée ✓', type: 'success' });
+    showToast({ message: 'Visite enregistrée', type: 'success' });
     form.reset();
     autocomplete.clear();
     await refreshAll();
@@ -370,8 +370,8 @@ export function initMedecinsScreen(container) {
         ${chipsHtml}
 
         <div class="visit-card-actions">
-          <button type="button" class="btn-edit btn btn-sm btn-secondary" style="padding: 4px 10px;">✏️ Modifier</button>
-          <button type="button" class="btn-del btn btn-sm btn-danger" style="padding: 4px 10px;">🗑️ Supprimer</button>
+          <button type="button" class="btn-edit btn btn-sm btn-secondary" style="padding: 4px 10px;">Modifier</button>
+          <button type="button" class="btn-del btn btn-sm btn-danger" style="padding: 4px 10px;">Supprimer</button>
         </div>
       `;
 
@@ -392,7 +392,7 @@ export function initMedecinsScreen(container) {
           onAction: async () => {
             await medecinsRepo.restoreVisite(v.id);
             await refreshAll();
-            showToast({ message: 'Visite restaurée ✓', type: 'success' });
+            showToast({ message: 'Visite restaurée', type: 'success' });
           }
         });
       });

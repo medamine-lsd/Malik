@@ -461,9 +461,9 @@ export function createMedecinForm({
 
     editBanner.style.display = 'flex';
     editBanner.innerHTML = `
-      <span>✏️ Modification de la visite : <b>${escapeHtml(visite.nom_medecin || '')}</b></span>
+      <span>Modification de la visite : <b>${escapeHtml(visite.nom_medecin || '')}</b></span>
       <button type="button" id="btn-cancel-edit" style="background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer;">
-        ✕ Annuler
+        Annuler
       </button>
     `;
     editBanner.querySelector('#btn-cancel-edit').addEventListener('click', () => {

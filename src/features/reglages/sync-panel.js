@@ -28,7 +28,7 @@ export function renderSyncPanel(container) {
 
     <div style="display: flex; gap: 8px;">
       <button type="button" id="btn-force-sync" class="btn btn-sm btn-primary" style="flex: 1;">
-        🔄 Synchroniser maintenant
+        Synchroniser maintenant
       </button>
     </div>
   `;
@@ -64,12 +64,12 @@ export function renderSyncPanel(container) {
     syncBtn.textContent = 'Synchronisation en cours...';
     try {
       await syncEngine.syncNow();
-      showToast({ message: 'Synchronisation réussie ✓', type: 'success' });
+      showToast({ message: 'Synchronisation réussie', type: 'success' });
     } catch {
       showToast({ message: 'Erreur lors de la synchronisation', type: 'error' });
     } finally {
       syncBtn.disabled = false;
-      syncBtn.textContent = '🔄 Synchroniser maintenant';
+      syncBtn.textContent = 'Synchroniser maintenant';
       await updateInfo();
     }
   });

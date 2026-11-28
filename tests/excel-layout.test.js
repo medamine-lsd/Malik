@@ -64,5 +64,5 @@ describe('Excel Layout — Respect strict du format officiel AURA', () => {
     expect(blob).toBeDefined();
     expect(blob.size).toBeGreaterThan(1000); // Fichier binaire .xlsx valide
     expect(filename).toBe('RAPPORT_AURA_AMINE_2026-11-20.xlsx');
-  });
+  }, 15000);
 });

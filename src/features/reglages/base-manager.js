@@ -82,7 +82,11 @@ export function renderBaseManager(container) {
             <b>${escapeHtml(m.nom)}</b>
             <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(m.specialite || 'Généraliste')} · ${escapeHtml(m.secteur || 'Secteur')} · ${escapeHtml(m.telephone || '')}</div>
           </div>
-          <button type="button" class="btn-del" style="background: none; border: none; font-size: 14px; color: var(--danger); cursor: pointer;" title="Supprimer la fiche">🗑️</button>
+          <button type="button" class="btn-del" style="background: none; border: none; font-size: 13px; color: var(--danger); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;" title="Supprimer la fiche">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
         `;
 
         item.querySelector('.btn-del').addEventListener('click', async () => {
@@ -108,7 +112,11 @@ export function renderBaseManager(container) {
             <b>${escapeHtml(p.nom)}</b>
             <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(p.secteur || 'Secteur')} · Grossiste : ${escapeHtml(p.grossiste_habituel || 'N/A')}</div>
           </div>
-          <button type="button" class="btn-del" style="background: none; border: none; font-size: 14px; color: var(--danger); cursor: pointer;" title="Supprimer la fiche">🗑️</button>
+          <button type="button" class="btn-del" style="background: none; border: none; font-size: 13px; color: var(--danger); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px;" title="Supprimer la fiche">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
         `;
 
         item.querySelector('.btn-del').addEventListener('click', async () => {

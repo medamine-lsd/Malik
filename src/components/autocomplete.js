@@ -70,7 +70,7 @@ export function createAutocomplete({
           padding: 14px 16px; font-size: 14px; font-weight: 600;
           color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 8px;
         `;
-        addNewRow.innerHTML = `➕ Ajouter <b>« ${escapeHtml(query.trim())} »</b> comme nouveau médecin`;
+        addNewRow.innerHTML = `+ Ajouter <b>« ${escapeHtml(query.trim())} »</b> comme nouveau médecin`;
         addNewRow.addEventListener('click', () => {
           closeDropdown();
           onAddNew(query.trim());

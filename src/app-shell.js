@@ -17,11 +17,11 @@ import { getLocalDb } from './core/db-local.js';
 import { TABLES } from './config/constants.js';
 
 const TAB_TITLES = {
-  medecins: '🩺 Rapport Médical',
-  pharmacies: '💊 Rapport Pharmacie',
-  rapport: '📊 Rapports & Export',
-  reglages: '⚙️ Réglages & Profil',
-  ui: '🎨 Galerie UI'
+  medecins: 'Rapport Médical',
+  pharmacies: 'Rapport Pharmacie',
+  rapport: 'Rapports & Export',
+  reglages: 'Réglages & Profil',
+  ui: 'Galerie UI'
 };
 
 export function initAppShell(rootEl) {
@@ -46,7 +46,7 @@ export function initAppShell(rootEl) {
   const tabTitle = document.createElement('h1');
   tabTitle.className = 'header-tab-title';
   tabTitle.id = 'current-tab-title';
-  tabTitle.textContent = '🩺 Rapport Médical';
+  tabTitle.textContent = 'Rapport Médical';
 
   const tabDate = document.createElement('p');
   tabDate.className = 'header-tab-subtitle';

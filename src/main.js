@@ -27,7 +27,7 @@ window.addEventListener('error', (event) => {
   if (appEl && (!appEl.innerHTML || appEl.innerHTML.trim() === '')) {
     appEl.innerHTML = `
       <div style="padding: 24px; font-family: -apple-system, sans-serif; color: #1E293B; background: #FFFFFF; min-height: 100vh; box-sizing: border-box;">
-        <h2 style="color: #EF4444; margin-bottom: 12px; font-size: 20px;">⚠️ Erreur de démarrage</h2>
+        <h2 style="color: #EF4444; margin-bottom: 12px; font-size: 20px;">Erreur de démarrage</h2>
         <p style="font-size: 14px; color: #64748B; margin-bottom: 14px;">Une anomalie s'est produite lors du chargement :</p>
         <pre style="background: #FEE2E2; color: #991B1B; padding: 14px; border-radius: 8px; font-size: 12px; overflow: auto; white-space: pre-wrap;">${event.error?.stack || event.message || event}</pre>
         <button onclick="localStorage.clear(); location.reload();" style="margin-top: 16px; padding: 12px 20px; background: #007AFF; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;">
@@ -67,7 +67,7 @@ try {
   if (appEl) {
     appEl.innerHTML = `
       <div style="padding: 24px; font-family: -apple-system, sans-serif; color: #1E293B; background: #FFFFFF; min-height: 100vh; box-sizing: border-box;">
-        <h2 style="color: #EF4444; margin-bottom: 12px; font-size: 20px;">⚠️ Erreur d'initialisation</h2>
+        <h2 style="color: #EF4444; margin-bottom: 12px; font-size: 20px;">Erreur d'initialisation</h2>
         <pre style="background: #FEE2E2; color: #991B1B; padding: 14px; border-radius: 8px; font-size: 12px; overflow: auto; white-space: pre-wrap;">${err.stack || err.message || err}</pre>
         <button onclick="localStorage.clear(); location.reload();" style="margin-top: 16px; padding: 12px 20px; background: #007AFF; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;">
           Réinitialiser et recharger

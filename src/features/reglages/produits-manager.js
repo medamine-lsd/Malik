@@ -23,7 +23,7 @@ export function renderProduitsManager(container) {
   headerRow.innerHTML = `
     <span style="font-weight: 700; font-size: 14px; color: var(--text-main);">Gamme AURA</span>
     <button type="button" id="btn-add-product" style="font-size: 12px; font-weight: 700; color: var(--brand); background: none; border: none; cursor: pointer;">
-      ➕ Ajouter un produit
+      + Ajouter un produit
     </button>
   `;
   container.appendChild(headerRow);
@@ -102,10 +102,10 @@ export function renderProduitsManager(container) {
           <span style="font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(p.nom)}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 4px;">
-          <button type="button" class="btn-up" style="background: none; border: none; font-size: 12px; cursor: pointer; padding: 4px;" title="Monter">⬆️</button>
-          <button type="button" class="btn-down" style="background: none; border: none; font-size: 12px; cursor: pointer; padding: 4px;" title="Descendre">⬇️</button>
-          <button type="button" class="btn-toggle-active" style="background: none; border: none; font-size: 12px; cursor: pointer; padding: 4px;" title="Activer / Désactiver">
-            ${p.actif !== false ? '✅' : '⏸️'}
+          <button type="button" class="btn-up" style="background: var(--brand); color: white; border: none; border-radius: 4px; font-size: 12px; font-weight: bold; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="Monter">↑</button>
+          <button type="button" class="btn-down" style="background: var(--brand); color: white; border: none; border-radius: 4px; font-size: 12px; font-weight: bold; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="Descendre">↓</button>
+          <button type="button" class="btn-toggle-active" style="background: ${p.actif !== false ? 'var(--success)' : 'var(--border)'}; color: white; border: none; border-radius: 4px; font-size: 11px; font-weight: bold; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="Activer / Désactiver">
+            ${p.actif !== false ? '✔' : '✕'}
           </button>
         </div>
       `;

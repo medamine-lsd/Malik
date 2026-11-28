@@ -84,7 +84,6 @@ export function initRapportScreen(container) {
   const exportBtn = createButton({
     text: 'Télécharger le rapport Excel (.xlsx)',
     variant: 'success',
-    icon: '📊',
     fullWidth: true,
     onClick: () => handleExport(false)
   });
@@ -92,7 +91,6 @@ export function initRapportScreen(container) {
   const shareBtn = createButton({
     text: 'Partager le rapport (WhatsApp / Email)',
     variant: 'primary',
-    icon: '📤',
     fullWidth: true,
     onClick: () => handleExport(true)
   });
@@ -226,7 +224,6 @@ export function initRapportScreen(container) {
 
     if (total === 0) {
       previewContainer.appendChild(createEmptyState({
-        icon: '📊',
         title: 'Aucune visite sur cette période',
         description: 'Sélectionnez une autre date ou enregistrez de nouvelles visites dans les onglets Médecins et Pharmacie.'
       }));
@@ -237,7 +234,7 @@ export function initRapportScreen(container) {
     if (periodMeds.length > 0) {
       const medHeader = document.createElement('h4');
       medHeader.style.cssText = 'font-size: 13px; font-weight: 700; color: var(--brand); margin: 12px 0 6px;';
-      medHeader.textContent = `🩺 Médecins (${periodMeds.length})`;
+      medHeader.textContent = `Médecins (${periodMeds.length})`;
       previewContainer.appendChild(medHeader);
 
       periodMeds.forEach(m => {
@@ -252,7 +249,7 @@ export function initRapportScreen(container) {
     if (periodPharms.length > 0) {
       const pharmHeader = document.createElement('h4');
       pharmHeader.style.cssText = 'font-size: 13px; font-weight: 700; color: var(--brand); margin: 16px 0 6px;';
-      pharmHeader.textContent = `💊 Pharmacies (${periodPharms.length})`;
+      pharmHeader.textContent = `Pharmacies (${periodPharms.length})`;
       previewContainer.appendChild(pharmHeader);
 
       periodPharms.forEach(p => {
@@ -297,7 +294,7 @@ export function initRapportScreen(container) {
       await shareOrDownloadFile(blob, filename);
 
       showToast({
-        message: isShare ? 'Menu de partage ouvert !' : 'Rapport Excel téléchargé avec succès ✓',
+        message: isShare ? 'Menu de partage ouvert' : 'Rapport Excel téléchargé avec succès',
         type: 'success'
       });
     } catch (err) {
@@ -338,7 +335,7 @@ export function initRapportScreen(container) {
         }
 
         events.emit('data-changed', { action: 'delete-day' });
-        showToast({ message: 'Journée archivée avec succès ✓', type: 'info' });
+        showToast({ message: 'Journée archivée avec succès', type: 'info' });
         refreshPeriodData();
       }
     });
