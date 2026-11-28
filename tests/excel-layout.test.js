@@ -56,13 +56,13 @@ describe('Excel Layout — Respect strict du format officiel AURA', () => {
       pharmaciesVisites: mockPharmVisites,
       portefeuilleMedecins: mockPf,
       produits: mockProduits,
-      delegueNom: 'AMINE',
+      delegueNom: 'DELEGUE',
       dateDebut: '2026-11-20',
       dateFin: '2026-11-20'
     });
 
     expect(blob).toBeDefined();
     expect(blob.size).toBeGreaterThan(1000); // Fichier binaire .xlsx valide
-    expect(filename).toBe('RAPPORT_AURA_AMINE_2026-11-20.xlsx');
+    expect(filename).toBe('RAPPORT_AURA_DELEGUE_2026-11-20.xlsx');
   }, 15000);
 });

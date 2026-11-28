@@ -6,7 +6,7 @@
 
 ## 1. Vue d'ensemble du projet
 - **Nom :** Délégation V2 (Gamme AURA — Africa Pure Lab, Algérie)
-- **Utilisateur unique :** Amine (Délégué médico-commercial)
+- **Utilisateur :** Délégué médico-commercial (Gamme AURA)
 - **Objectif :** PWA mobile offline-first ultra-rapide (< 10s par saisie) pour la saisie des visites médecins et pharmacies et l'exportation du rapport journalier Excel officiel (3 feuilles : `RAPPORT MED`, `RAPPORT COM`, `PF`).
 - **Stack :** Vite + JavaScript Vanilla (ES modules, sans framework) + IndexedDB (`idb`) + Supabase (PostgreSQL distant, RLS anon) + ExcelJS (chargé à la demande) + Workbox PWA.
 

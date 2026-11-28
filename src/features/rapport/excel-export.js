@@ -11,7 +11,7 @@ export async function generateAuraExcelWorkbook({
   pharmaciesVisites = [],
   portefeuilleMedecins = [],
   produits = [],
-  delegueNom = 'Amine',
+  delegueNom = 'Délégué Médical',
   dateDebut = '',
   dateFin = ''
 } = {}) {

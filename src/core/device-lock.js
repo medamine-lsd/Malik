@@ -133,7 +133,7 @@ export function clearActivationState() {
 
 /**
  * Tente d'activer l'appareil auprès de Supabase avec la clé saisie.
- * @param {string} rawKey Clé saisie par l'utilisateur (ex: AURA-AMINE-2026)
+ * @param {string} rawKey Clé saisie par l'utilisateur (ex: AURA-PRO-2026)
  * @returns {Promise<{ success: boolean, message?: string, label?: string }>}
  */
 export async function activateWithKey(rawKey) {

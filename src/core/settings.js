@@ -9,7 +9,7 @@ import { events } from './events.js';
 const SETTINGS_KEY = 'mes_infos';
 
 const defaultSettings = {
-  nom: 'Amine',
+  nom: 'Délégué Médical',
   type: 'DMC',
   secteur: '',
   theme: 'auto'

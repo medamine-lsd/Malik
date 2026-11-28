@@ -7,9 +7,9 @@ describe('settings.js & backup — Préférences et sauvegarde', () => {
     expect(initial).toHaveProperty('nom');
     expect(initial).toHaveProperty('type');
 
-    settings.set({ nom: 'Amine Test', type: 'DC' });
+    settings.set({ nom: 'Délégué Test', type: 'DC' });
     const updated = settings.get();
-    expect(updated.nom).toBe('Amine Test');
+    expect(updated.nom).toBe('Délégué Test');
     expect(updated.type).toBe('DC');
   });
 

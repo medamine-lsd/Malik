@@ -35,7 +35,7 @@ create table if not exists public.app_settings (
 );
 insert into public.app_settings(key, value) values
   ('maintenance_mode', 'false'::jsonb),
-  ('mes_infos', '{"nom":"Amine","type":"DMC","secteur":""}'::jsonb)
+  ('mes_infos', '{"nom":"Délégué Médical","type":"DMC","secteur":""}'::jsonb)
 on conflict (key) do nothing;
 
 -- ---------- Produits ----------

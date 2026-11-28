@@ -6,7 +6,7 @@
 create table if not exists public.app_licenses (
   id uuid primary key default gen_random_uuid(),
   license_key text unique not null,          -- Le code que vous choisissez librement
-  label text default '',                     -- Ex: "Téléphone Amine"
+  label text default '',                     -- Ex: "Téléphone Professionnel"
   device_id text default null,               -- Rempli automatiquement lors du 1er déverrouillage
   device_name text default null,             -- Ex: "Android (Chrome) - 390x844"
   is_active boolean not null default true,   -- true = actif / false = suspendu
@@ -135,8 +135,8 @@ $$;
 grant execute on function public.verify_and_bind_device(text, text, text) to anon, authenticated;
 grant execute on function public.check_device_status(text) to anon, authenticated;
 
--- Insertion de votre première clé d'activation (ex: AURA-AMINE-2026)
+-- Insertion de votre clé d'activation (ex: AURA-PRO-2026)
 -- Vous pouvez la modifier ou ajouter d'autres lignes à tout moment dans Supabase Table Editor
 insert into public.app_licenses (license_key, label)
-values ('AURA-AMINE-2026', 'Téléphone Amine')
+values ('AURA-PRO-2026', 'Téléphone Professionnel')
 on conflict (license_key) do nothing;

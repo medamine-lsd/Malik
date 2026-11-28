@@ -286,7 +286,7 @@ export function initRapportScreen(container) {
         pharmaciesVisites: periodPharms,
         portefeuilleMedecins: allMedecins,
         produits: allProduits,
-        delegueNom: userSettings.nom || 'Amine',
+        delegueNom: userSettings.nom || 'Délégué Médical',
         dateDebut: startDate,
         dateFin: endDate
       });

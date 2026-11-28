@@ -29,14 +29,14 @@ describe('device-lock.js — Sécurité et persistance de licence', () => {
 
     // 2. Enregistrement d'une clé de licence
     saveActivationState({
-      licenseKey: 'AURA-AMINE-2026',
+      licenseKey: 'AURA-PRO-2026',
       deviceId: 'dev_test123',
       label: 'Téléphone Test'
     });
 
     const active = getActivationState();
     expect(active.isActivated).toBe(true);
-    expect(active.licenseKey).toBe('AURA-AMINE-2026');
+    expect(active.licenseKey).toBe('AURA-PRO-2026');
     expect(active.deviceId).toBe('dev_test123');
     expect(active.label).toBe('Téléphone Test');
 

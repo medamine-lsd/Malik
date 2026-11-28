@@ -98,7 +98,7 @@ export function initActivationScreen(container, onActivated) {
 
   const input = document.createElement('input');
   input.type = 'text';
-  input.placeholder = 'EX: AURA-AMINE-2026';
+  input.placeholder = 'EX: AURA-PRO-2026';
   input.required = true;
   input.autocomplete = 'off';
   input.autocapitalize = 'characters';
