@@ -104,6 +104,18 @@ export function createMedecinForm({
     required: true
   });
 
+  // Synchronisation automatique : remplit l'établissement avec le contenu du secteur par défaut
+  secteurField.input.addEventListener('input', () => {
+    if (!etabField.getValue().trim() || etabField.input.dataset.autoSynced === 'true') {
+      etabField.setValue(secteurField.getValue());
+      etabField.input.dataset.autoSynced = 'true';
+    }
+  });
+
+  etabField.input.addEventListener('input', () => {
+    etabField.input.dataset.autoSynced = 'false';
+  });
+
   row2.appendChild(secteurField.element);
   row2.appendChild(etabField.element);
   container.appendChild(row2);
@@ -349,6 +361,10 @@ export function createMedecinForm({
   }
 
   async function submitForm() {
+    // Si l'établissement est vide mais que le secteur est renseigné, on reporte automatiquement le secteur
+    if (!etabField.getValue().trim() && secteurField.getValue().trim()) {
+      etabField.setValue(secteurField.getValue().trim());
+    }
     const data = getFormData();
     const missing = validate(data);
     if (missing.length > 0) {
@@ -419,7 +435,7 @@ export function createMedecinForm({
 
     telField.setValue(medecin.telephone || '');
     secteurField.setValue(medecin.secteur || '');
-    etabField.setValue(medecin.etab || '');
+    etabField.setValue(medecin.etab || medecin.secteur || '');
     
     // Potentiel
     setPotentiel(medecin.pot || 'A');
@@ -461,7 +477,7 @@ export function createMedecinForm({
 
     editBanner.style.display = 'flex';
     editBanner.innerHTML = `
-      <span>Modification de la visite : <b>${escapeHtml(visite.nom_medecin || '')}</b></span>
+      <span>Modification de la visite : <b>${escapeHtml(visite.nom || visite.nom_medecin || '')}</b></span>
       <button type="button" id="btn-cancel-edit" style="background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer;">
         Annuler
       </button>
@@ -473,7 +489,7 @@ export function createMedecinForm({
     container.style.display = 'block';
 
     dateField.setValue(visite.date_visite || todayLocal());
-    nomField.setValue(visite.nom_medecin || '');
+    nomField.setValue(visite.nom || visite.nom_medecin || '');
     
     const specUpper = (visite.specialite || '').toUpperCase().trim();
     specialiteField.setValue(specUpper);
@@ -487,7 +503,7 @@ export function createMedecinForm({
 
     telField.setValue(visite.telephone || '');
     secteurField.setValue(visite.secteur || '');
-    etabField.setValue(visite.etab || '');
+    etabField.setValue(visite.etab || visite.secteur || '');
     statutField.setValue(visite.statut || (CAB_SPECS.includes(specUpper) ? 'CAB' : 'PUB'));
     setPotentiel(visite.pot || 'A');
     obsField.setValue(visite.observation || '');
