@@ -170,8 +170,8 @@ export function createMedecinForm({
   detailsToggle.innerHTML = '▶ Plus d’informations (Statut, Email, Produits...)';
 
   const detailsContainer = document.createElement('div');
-  detailsContainer.style.display = 'none';
   detailsContainer.style.cssText = `
+    display: none;
     padding: 12px; background: var(--bg-main); border-radius: var(--radius-md);
     margin-bottom: 14px; border: 1px solid var(--border);
   `;

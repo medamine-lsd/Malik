@@ -23,6 +23,7 @@ export function initPharmaciesScreen(container) {
   let allPharmacies = [];
   let allProduitsMap = new Map();
   let visitedPharmIdsToday = new Set();
+  let visitedPharmNamesToday = new Set();
   let form = null;
 
   // 1. ZONE DE RECHERCHE RAPIDE COMPACTE (Photo 4 Style — Alignement parfait)
@@ -42,7 +43,7 @@ export function initPharmaciesScreen(container) {
       const q = normalize(query);
       if (!q) return [];
       return allPharmacies
-        .filter(p => !visitedPharmIdsToday.has(p.id))
+        .filter(p => !visitedPharmIdsToday.has(p.id) && !visitedPharmNamesToday.has(normalize(p.nom)))
         .filter(p => normalize(`${p.nom} ${p.secteur || ''} ${p.grossiste_habituel || ''}`).includes(q))
         .slice(0, 8);
     },
@@ -131,12 +132,32 @@ export function initPharmaciesScreen(container) {
   async function handleSaveVisite(data) {
     let pharmacieId = data.pharmacie_id;
 
+    // Règle anti-doublon : interdiction de visiter 2 fois la même pharmacie le même jour (hors mode modification)
+    if (!data.id) {
+      if (pharmacieId && visitedPharmIdsToday.has(pharmacieId)) {
+        showToast({ message: 'Cette pharmacie a déjà été visitée aujourd’hui !', type: 'error' });
+        return;
+      }
+      const normName = normalize(data.nom);
+      if (visitedPharmNamesToday.has(normName)) {
+        showToast({ message: 'Cette pharmacie a déjà été visitée aujourd’hui !', type: 'error' });
+        return;
+      }
+    }
+
     // A. Nouvelle pharmacie ou vérification anti-doublon
     if (!pharmacieId) {
       const duplicate = await pharmaciesRepo.findDuplicate(data.nom, data.secteur);
       if (duplicate) {
         pharmacieId = duplicate.id;
         data.pharmacie_id = duplicate.id;
+
+        // Contrôle additionnel sur l'ID de la fiche trouvée
+        if (!data.id && visitedPharmIdsToday.has(pharmacieId)) {
+          showToast({ message: 'Cette pharmacie a déjà été visitée aujourd’hui !', type: 'error' });
+          return;
+        }
+
         // Synchroniser la fiche existante avec les coordonnées actuelles saisies
         await pharmaciesRepo.savePharmacie({
           ...duplicate,
@@ -163,12 +184,6 @@ export function initPharmaciesScreen(container) {
         secteur: data.secteur,
         grossiste_habituel: data.grossiste
       });
-    }
-
-    // Vérifier si cette pharmacie a déjà été visitée aujourd'hui (uniquement pour une NOUVELLE visite)
-    if (visitedPharmIdsToday.has(pharmacieId) && !data.id) {
-      showToast({ message: 'Cette pharmacie a déjà été visitée aujourd’hui !', type: 'error' });
-      return;
     }
 
     // C. Enregistrement de la visite
@@ -212,8 +227,10 @@ export function initPharmaciesScreen(container) {
     visites.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
     visitedPharmIdsToday.clear();
+    visitedPharmNamesToday.clear();
     for (const v of visites) {
       if (v.pharmacie_id) visitedPharmIdsToday.add(v.pharmacie_id);
+      if (v.nom) visitedPharmNamesToday.add(normalize(v.nom));
     }
 
     countEl.textContent = visites.length;

@@ -44,4 +44,21 @@ describe('pharmacies feature — Logique des visites et disponibilités', () => 
     expect(visiteMedecin.id).toBe('vm-1');
     expect(visiteMedecin).not.toHaveProperty('grossiste');
   });
+
+  it('bloque formellement une double visite pharmacie le même jour', () => {
+    const visitedPharmIdsToday = new Set(['p-1']);
+    const visitedPharmNamesToday = new Set([normalize('Pharmacie Centrale')]);
+
+    function canVisit(pharmId, pharmName, isEditing = false) {
+      if (isEditing) return true;
+      if (pharmId && visitedPharmIdsToday.has(pharmId)) return false;
+      if (pharmName && visitedPharmNamesToday.has(normalize(pharmName))) return false;
+      return true;
+    }
+
+    expect(canVisit('p-1', 'Pharmacie Centrale')).toBe(false);
+    expect(canVisit(null, 'PHARMACIE CENTRALE')).toBe(false);
+    expect(canVisit('p-1', 'Pharmacie Centrale', true)).toBe(true);
+    expect(canVisit('p-2', 'Pharmacie El Chifa')).toBe(true);
+  });
 });

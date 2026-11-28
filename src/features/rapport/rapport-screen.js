@@ -17,6 +17,8 @@ import { TABLES } from '../../config/constants.js';
 import { settings } from '../../core/settings.js';
 import { generateAuraExcelWorkbook } from './excel-export.js';
 import { shareOrDownloadFile } from './share-or-download.js';
+import { medecinsRepo } from '../medecins/medecins-repo.js';
+import { pharmaciesRepo } from '../pharmacies/pharmacies-repo.js';
 import { events } from '../../core/events.js';
 
 export function initRapportScreen(container) {
@@ -322,16 +324,15 @@ export function initRapportScreen(container) {
       confirmText: 'Oui, tout supprimer',
       isDanger: true,
       onConfirm: async () => {
-        const db = await getLocalDb();
-        const now = new Date().toISOString();
-
         for (const m of periodMeds) {
-          m.deleted_at = now;
-          await db.put(TABLES.VISITES_MEDECINS, m);
+          if (m.id) {
+            await medecinsRepo.deleteVisite(m.id);
+          }
         }
         for (const p of periodPharms) {
-          p.deleted_at = now;
-          await db.put(TABLES.VISITES_PHARMACIES, p);
+          if (p.id) {
+            await pharmaciesRepo.deleteVisite(p.id);
+          }
         }
 
         events.emit('data-changed', { action: 'delete-day' });
